@@ -1,0 +1,273 @@
+<!--
+Professional single-file HTML for your school website.
+HOW TO USE (quick):
+1) This page uses EmailJS (https://www.emailjs.com/) to send emails directly to your Gmail without a server.
+   - Sign up at EmailJS and connect an email service (you can connect Gmail via their OAuth or SMTP).
+   - Create two templates: one for attendance uploads, one for seat applications.
+   - Note the following values and replace the placeholders below:
+       * EMAILJS_USER_ID -> your EmailJS user ID (looks like "user_xxx")
+       * EMAILJS_SERVICE_ID -> the service ID you configured (e.g. "gmail")
+       * template_yyryu4v -> template ID for attendance (use variables: subject, date, uploader_name, message, attachment)
+       * template_4wzinw3 -> template ID for applications (use variables: applicant_name, applicant_email, applicant_phone, message)
+2) Edit the two placeholder IDs in the <script> section where indicated.
+3) Upload the file to any static host (GitHub Pages, Netlify) and it will work client-side.
+
+SECURITY NOTE:
+- Do NOT put your Gmail password in this file. EmailJS handles sending securely via their service.
+- If you'd prefer a server-side solution (PHP/Node) that uses your own SMTP, ask and I can supply that code.
+
+Now scroll down to the live HTML content below.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My School — Admissions & Attendance</title>
+  <style>
+    /* Minimal, clean, professional styling */
+    :root{--accent:#0b5cff;--muted:#6b7280}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;color:#111}
+    header{background:linear-gradient(90deg,#0b5cff22,#0b5cff11);padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:white;font-weight:700}
+    nav a{margin-left:14px;color:var(--muted);text-decoration:none}
+    main{max-width:980px;margin:26px auto;padding:18px}
+    h1{margin:0 0 4px;font-size:22px}
+    p.lead{color:var(--muted);margin-top:0}
+    .card{border:1px solid #e6e9ef;border-radius:10px;padding:16px;margin-top:18px;box-shadow:0 4px 16px rgba(12,34,62,0.03)}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{width:100%;padding:10px;border:1px solid #d7dae0;border-radius:8px;font-size:14px}
+    input[type=file]{padding:6px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{display:flex;gap:10px;margin-top:10px}
+    button{background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer}
+    button.secondary{background:#f3f4f6;color:#111}
+    small.hint{color:var(--muted)}
+    footer{max-width:980px;margin:26px auto;padding:18px;color:var(--muted);font-size:13px}
+    .success{background:#e6ffed;border:1px solid #9ee3b8;padding:10px;border-radius:8px;color:#064e2b}
+    .error{background:#ffe6e6;border:1px solid #f5a3a3;padding:10px;border-radius:8px;color:#660000}
+    @media(max-width:720px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">SM</div>
+      <div>
+        <div style="font-weight:700">My School</div>
+        <div style="font-size:12px;color:var(--muted)">Professional. Caring. Local.</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#attendance">Attendance Upload</a>
+      <a href="#apply">Apply for Seat</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Admin — Daily Attendance & Seat Applications</h1>
+    <p class="lead">Upload daily attendance PDFs and receive seat applications directly in your Gmail inbox: <strong>varunsandeepmatlapudi96@gmail.com</strong>.</p>
+
+    <!-- Attendance upload card -->
+    <section id="attendance" class="card">
+      <h2 style="margin-top:0">Daily Attendance — Upload PDF</h2>
+      <p class="lead">Select a date, attach the attendance PDF, and submit. You'll receive the PDF as an email attachment in your configured Gmail inbox.</p>
+
+      <form id="attendanceForm">
+        <div class="row">
+          <div>
+            <label for="attDate">Attendance Date</label>
+            <input id="attDate" name="date" type="date" required />
+          </div>
+          <div>
+            <label for="uploaderName">Uploader Name</label>
+            <input id="uploaderName" name="uploader" type="text" placeholder="e.g. Ms. Priya" required />
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="attendanceFile">Attendance PDF (max 6 MB)</label>
+          <input id="attendanceFile" name="file" type="file" accept="application/pdf" required />
+          <small class="hint">Only PDF accepted. Files over 6 MB will be rejected by the client.</small>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Send Attendance</button>
+          <button type="button" class="secondary" onclick="resetForm('attendanceForm')">Reset</button>
+        </div>
+
+        <div id="attResult" style="margin-top:12px"></div>
+      </form>
+    </section>
+
+    <!-- Application card -->
+    <section id="apply" class="card">
+      <h2 style="margin-top:0">Apply for a Seat — Online Form</h2>
+      <p class="lead">When someone applies, you'll receive the applicant's details directly in your inbox.</p>
+
+      <form id="applyForm">
+        <div class="row">
+          <div>
+            <label for="appName">Full Name</label>
+            <input id="appName" name="name" type="text" required />
+          </div>
+          <div>
+            <label for="appEmail">Email</label>
+            <input id="appEmail" name="email" type="email" required />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label for="appPhone">Phone</label>
+            <input id="appPhone" name="phone" type="tel" />
+          </div>
+          <div>
+            <label for="preferredClass">Preferred Class / Grade</label>
+            <input id="preferredClass" name="class" type="text" placeholder="e.g. Grade 3" />
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label for="message">Message / Notes</label>
+          <textarea id="message" name="message" rows="4"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Submit Application</button>
+          <button type="button" class="secondary" onclick="resetForm('applyForm')">Reset</button>
+        </div>
+
+        <div id="appResult" style="margin-top:12px"></div>
+      </form>
+    </section>
+
+    <!-- Contact / Info -->
+    <section id="contact" class="card">
+      <h2 style="margin-top:0">Contact</h2>
+      <p>You can configure the email target to be <strong>varunsandeepmatlapudi96@gmail.com</strong> in your EmailJS template or service settings so all submissions arrive there.</p>
+      <p><small class="hint">If you'd like a server-based integration (PHP/Node) to store PDFs on the server and send emails from a secure SMTP account, tell me and I'll provide that code.</small></p>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> My School — Attendance & Admissions • Built with a secure email delivery service.
+  </footer>
+
+  <!-- EmailJS integration script -->
+  <script src="https://cdn.emailjs.com/sdk/3.2.0/email.min.js"></script>
+  <script>
+    // ========== CONFIGURATION - REPLACE THESE PLACEHOLDERS ============
+    const EMAILJS_USER_ID = '_alwLcrmXRbx6Ff8I'; // e.g. 'user_xxxxx'
+    const EMAILJS_SERVICE_ID = 'service_bk1sbeg'; // e.g. 'gmail'
+    const ATTENDANCE_TEMPLATE_ID = 'ATTENDANCE_TEMPLATE_ID'; // template expecting: subject, date, uploader_name, message, attachment
+    const APPLICATION_TEMPLATE_ID = 'APPLICATION_TEMPLATE_ID'; // template expecting: applicant_name, applicant_email, applicant_phone, preferred_class, message
+    // ==================================================================
+
+    // initialize EmailJS
+    (function(){
+      if(typeof emailjs !== 'undefined'){
+        emailjs.init(EMAILJS_USER_ID);
+      } else {
+        console.error('EmailJS SDK did not load. Make sure you have an internet connection.');
+      }
+    })();
+
+    // helpers
+    document.getElementById('year').textContent = new Date().getFullYear();
+    function resetForm(id){document.getElementById(id).reset();document.getElementById(id.replace('Form','Result')).innerHTML='';}
+
+    function showResult(elId, message, ok=true){
+      const el = document.getElementById(elId);
+      el.innerHTML = '<div class="'+(ok? 'success':'error')+'">'+message+'</div>';
+    }
+
+    // convert file to base64 for EmailJS attachment
+    function fileToBase64(file){
+      return new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload = ()=> resolve(reader.result.split(',')[1]); // base64 string
+        reader.onerror = e=> reject(e);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Attendance form submit
+    document.getElementById('attendanceForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const date = document.getElementById('attDate').value;
+      const uploader = document.getElementById('uploaderName').value.trim();
+      const fileInput = document.getElementById('attendanceFile');
+      const resultId = 'attResult';
+
+      if(!date || !uploader || fileInput.files.length===0){
+        showResult(resultId,'Please fill all required fields.', false); return;
+      }
+
+      const file = fileInput.files[0];
+      if(file.size > 6*1024*1024){ showResult(resultId,'File is too large (max 6 MB).', false); return; }
+      if(file.type !== 'application/pdf'){ showResult(resultId,'Only PDF files are accepted.', false); return; }
+
+      showResult(resultId,'Sending attendance... Please wait.');
+      try{
+        const base64 = await fileToBase64(file);
+        // Build template params expected by EmailJS template
+        const templateParams = {
+          subject: `Attendance - ${date}`,
+          date: date,
+          uploader_name: uploader,
+          message: `Attendance PDF uploaded for ${date} by ${uploader}.`,
+          // EmailJS supports attachments using name:{base64 string}
+          attachment: [{
+            content: base64,
+            filename: file.name,
+            encoding: 'base64'
+          }]
+        };
+
+        const resp = await emailjs.send(EMAILJS_SERVICE_ID, ATTENDANCE_TEMPLATE_ID, templateParams);
+        console.log('EmailJS response',resp);
+        showResult(resultId,'Attendance sent successfully. Check your inbox.');
+        this.reset();
+      } catch(err){
+        console.error(err);
+        showResult(resultId,'Failed to send attendance. Check console for details and ensure EmailJS IDs are configured.', false);
+      }
+    });
+
+    // Application form submit
+    document.getElementById('applyForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const name = document.getElementById('appName').value.trim();
+      const email = document.getElementById('appEmail').value.trim();
+      const phone = document.getElementById('appPhone').value.trim();
+      const preferred = document.getElementById('preferredClass').value.trim();
+      const message = document.getElementById('message').value.trim();
+      const resultId = 'appResult';
+
+      if(!name || !email){ showResult(resultId,'Please provide at least name and email.', false); return; }
+
+      showResult(resultId,'Sending application... Please wait.');
+      try{
+        const templateParams = {
+          applicant_name: name,
+          applicant_email: email,
+          applicant_phone: phone,
+          preferred_class: preferred,
+          message: message
+        };
+        const resp = await emailjs.send(EMAILJS_SERVICE_ID, APPLICATION_TEMPLATE_ID, templateParams);
+        console.log('EmailJS response',resp);
+        showResult(resultId,'Application sent successfully. Applicant details will arrive in your inbox.');
+        this.reset();
+      } catch(err){
+        console.error(err);
+        showResult(resultId,'Failed to send application. Make sure EmailJS IDs are set and the service is configured.', false);
+      }
+    });
+  </script>
+</body>
+</html>
